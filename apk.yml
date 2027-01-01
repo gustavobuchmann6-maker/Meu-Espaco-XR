@@ -1,4 +1,37 @@
-name: Gerar APK_1_VR e APK_2_FullBody (Android)
+name:
 on:
   push:
-    branches:—
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs- on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v3
+
+      - name: Extrair ZIP
+        run: unzip -q "*.zip" -d build_dir
+
+      - name: Configurar Java
+        uses: actions/setup-java@v3
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Compilar APKs
+        working-directory: build_dir
+        run: chmod +x gradlew && ./gradlew assembleDebug
+
+      - name: Salvar APK VR
+        uses: actions/upload-artifact@v3
+        with:
+          name: APK_1_VR
+          path: build_dir/**/apk-vr*.apk
+
+      - name: Salvar APK FullBody
+        uses: actions/upload-artifact@v3
+        with:
+          name: APK_2_FullBody
+          path: build_dir/**/apk-fullbody*.apk
