@@ -1,0 +1,4 @@
+name: Gerar APK_1_VR e APK_2_FullBody (Android)
+on:
+  push:
+    branches:—
