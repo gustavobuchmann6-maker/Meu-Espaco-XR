@@ -1,38 +1,20 @@
-name: Build APK
-
-on:
-  push:
-    branches: [ main ]
-  workflow_dispatch:
-
+name: Gerar APK
+on: [push, workflow_dispatch]
 jobs:
-  build:
-    runs- on: ubuntu-latest
+  apk:
+    runs-on: ubuntu-latest
     steps:
-      - name: Baixar código
-        uses: actions/checkout@v3
-
-      - name: Extrair ZIP
-        run: unzip -q "*.zip" -d build_dir
-
-      - name: Configurar Java
-        uses: actions/setup-java@v3
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
         with:
-          distribution: 'temurin'
+          distribution: temurin
           java-version: '17'
-
-      - name: Compilar APKs
-        working-directory: build_dir
-        run: chmod +x gradlew && ./gradlew assembleDebug
-
-      - name: Salvar APK VR
-        uses: actions/upload-artifact@v3
+      - uses: gradle/actions/setup-gradle@v4
         with:
-          name: APK_1_VR
-          path: build_dir/**/apk-vr*.apk
-
-      - name: Salvar APK FullBody
-        uses: actions/upload-artifact@v3
+          gradle-version: '8.7'
+      - run: unzip *.zip -d proj
+      - run: gradle -p proj assembleDebug
+      - uses: actions/upload-artifact@v4
         with:
-          name: APK_2_FullBody
-          path: build_dir/**/apk-fullbody*.apk
+          name: apks
+          path: proj/*/build/outputs/apk/debug/*.apk
